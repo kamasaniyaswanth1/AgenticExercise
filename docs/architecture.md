@@ -23,27 +23,25 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 | --- | --- | --- |
 | Activity tracking | `GET /api/activities`, `POST /api/activities` | List and create valid activity records. POST accepts `userId`, `teamId`, `type`, and `minutes`; `userId` and `teamId` must be well-formed IDs for an existing user and team; otherwise respond with a deliberate 4xx (never a 500 from a cast error). A created activity stores the submitted `user`, `team`, `type`, and `minutes` plus computed `points` and `occurredAt`. |
 | Teams | `GET /api/teams`, `POST /api/teams` | List and create teams with members. Created and listed teams keep the submitted `name` and `mascot`. Reject a team without a name with `400`. |
-| Leaderboard | `GET /api/leaderboard` | Return teams ordered by the sum of their activity points, highest first. Each entry has `teamName`, `totalPoints`, and a 1-based `rank`. |
+Leaderboard | `GET /api/leaderboard` | Return teams ordered by the sum of their activity points, highest first. Each entry has `teamName`, `totalPoints`, and a 1-based `rank`. |
 | Workout suggestions | `GET /api/workouts/suggestions/:userEmail` | Recommend workouts from recent activity patterns for the matching seeded user's email address. The first suggestion's `focus` matches that user's goal or recent activity, with a `reason` explaining why. An email with no matching user returns a deliberate 4xx (for example, `404`). |
 
 ## Implementation decisions
 
-Record your plan here before editing code.
-
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React Router pages for each capability and the shared API client for requests; surface loading, empty, and error states accessibly.
+- Logic tier decision: Keep request validation and business rules in explicit Express service functions; return deliberate 4xx responses for invalid references or inputs.
+- Data tier decision: Enforce required fields and sensible bounds in Mongoose schemas, and seed stable demo fixtures with upserts without deleting unrelated records.
+- Activity tracking approach: Validate activity input and referenced user/team, then award one point per recorded minute and timestamp the activity.
+- Team management approach: Validate team names and member references, then persist teams with a default empty member list.
+- Leaderboard approach: Sum activity points per team and return teams in descending score order with deterministic ties and 1-based ranks.
+- Workout suggestions approach: Look up a user by email, prefer a recent activity's matching focus or that user's goal, and explain the recommendation.
 
 ## Test plan
-
-Record the commands you run and what each failure means.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
 - API command: `npm run test:api --prefix octofit-tracker/backend`
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+The data and API suites verify persistence rules, validation, and service behavior; the frontend suite verifies rendered API content and accessible request states. Backend and frontend builds catch TypeScript and bundling errors.
