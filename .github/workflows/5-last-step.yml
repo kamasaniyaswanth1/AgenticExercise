@@ -127,7 +127,7 @@ jobs:
           issue-number: ${{ env.ISSUE_NUMBER }}
           file: ${{ env.REVIEW_FILE }}
       - name: Disable current workflow
-        run: gh workflow disable "${{github.workflow}}"
+        run: gh workflow disable "5-last-step.yml"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
