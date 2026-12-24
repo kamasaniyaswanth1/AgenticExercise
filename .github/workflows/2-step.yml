@@ -135,7 +135,7 @@ jobs:
           file: exercise-toolkit/markdown-templates/step-feedback/watching-for-progress.md
       - name: Disable current workflow and enable next one
         run: |
-          gh workflow disable "${{github.workflow}}"
-          gh workflow enable "Step 3"
+          gh workflow disable "2-step.yml"
+          gh workflow enable "3-step.yml"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
