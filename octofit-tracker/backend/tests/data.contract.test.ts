@@ -114,9 +114,24 @@ describe('OctoFit data contract', () => {
       expect(await Team.exists({ _id: sentinelTeam._id })).toBeTruthy();
       expect(await Activity.exists({ _id: sentinelActivity._id })).toBeTruthy();
       expect(await Workout.exists({ _id: sentinelWorkout._id })).toBeTruthy();
+      const demoEmails = ['mona@example.com', 'hubot@example.com', 'copilot@example.com'];
+      const demoUserIds = await User.find({ email: { $in: demoEmails } }).distinct('_id');
+      await Activity.updateMany(
+        { user: { $in: demoUserIds } },
+        { $set: { occurredAt: new Date('2026-01-01T12:00:00.000Z') } },
+      );
       await mongoose.disconnect();
       await seed();
       expect(await counts()).toEqual(first);
+      await mongoose.connect(mongo.getUri());
+      const refreshedDemoUserIds = await User.find({ email: { $in: demoEmails } }).distinct('_id');
+      const demoActivities = await Activity.find({ user: { $in: refreshedDemoUserIds } }).sort({ occurredAt: 1 });
+      expect(demoActivities.map(({ occurredAt }) => occurredAt.toISOString())).toEqual([
+        '2026-12-10T12:00:00.000Z',
+        '2026-12-11T12:00:00.000Z',
+        '2026-12-12T12:00:00.000Z',
+      ]);
+      await mongoose.disconnect();
     } finally {
       if (previousUri === undefined) delete process.env.MONGODB_URI;
       else process.env.MONGODB_URI = previousUri;
